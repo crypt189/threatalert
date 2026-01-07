@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ThreatAlert</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Segoe UI,Tahoma;
+background:#020f0a;
+color:#dfffe9;
+display:flex
+}
+
+.sidebar{
+width:240px;
+background:linear-gradient(180deg,#042f1f,#020f0a);
+border-right:1px solid #0f8a5f;
+padding:20px
+}
+
+.sidebar h2{
+color:#00ff99;
+text-align:center;
+margin-bottom:30px
+}
+
+.menu a{
+display:block;
+padding:12px;
+margin-bottom:10px;
+color:#caffea;
+text-decoration:none;
+background:#06261a;
+border-radius:6px;
+border:1px solid #0f8a5f
+}
+
+.menu a:hover{background:#0f8a5f}
+
+.main{flex:1;padding:25px}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid #0f8a5f;
+margin-bottom:25px;
+padding-bottom:10px
+}
+
+header h1{color:#00ff99;margin:0}
+
+nav a{
+margin-left:20px;
+color:#caffea;
+text-decoration:none;
+font-weight:500
+}
+
+nav a:hover{color:#00ff99}
+
+.card{
+background:#06261a;
+border:1px solid #0f8a5f;
+border-radius:12px;
+padding:20px;
+margin-bottom:25px
+}
+
+input{
+padding:12px;
+width:70%;
+background:#020f0a;
+border:1px solid #00ff99;
+color:#fff;
+border-radius:6px
+}
+
+button{
+padding:12px 20px;
+background:#00ff99;
+border:none;
+border-radius:6px;
+font-weight:bold;
+cursor:pointer
+}
+
+table{
+width:100%;
+border-collapse:collapse
+}
+
+th,td{
+padding:12px;
+border-bottom:1px solid #0f8a5f;
+text-align:center
+}
+
+th{color:#00ff99}
+
+.question{
+background:#0f8a5f;
+padding:6px 16px;
+border-radius:50%;
+font-weight:bold;
+color:#000
+}
+
+.status-safe{color:#00ff99;font-weight:bold}
+.status-danger{color:#ffcc00;font-weight:bold}
+.status-critical{color:#ff004c;font-weight:bold}
+
+/* 👇 THREATS YELLOW */
+.threat-list{
+margin-top:10px;
+line-height:1.7;
+color:#ffcc00;
+font-weight:500
+}
+
+footer{
+text-align:center;
+color:#7dffd2;
+font-size:13px
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+<h2>ThreatAlert</h2>
+<div class="menu">
+<a href="#">Overview</a>
+<a href="#">Threat Monitor</a>
+<a href="#">IP Database</a>
+</div>
+</aside>
+
+<div class="main">
+
+<header>
+<h1>ThreatAlert</h1>
+<nav>
+<a href="#">Home</a>
+<a href="#">About</a>
+<a href="#">Contact</a>
+</nav>
+</header>
+
+<div class="card">
+<h2>Cyber Threat Intelligence</h2>
+</div>
+
+<div class="card">
+<h3>Scan IP Address</h3>
+<input id="ipInput" placeholder="Enter IP">
+<button onclick="scanIP()">Scan</button>
+<div id="scanResult"></div>
+</div>
+
+<div class="card">
+<h3>IP List</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>IP Address</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="ipTable"></tbody>
+</table>
+</div>
+
+<footer>© 2026 ThreatAlert</footer>
+</div>
+
+<script>
+const ipData=[
+{ip:"21.21.21.21",status:"Critical",threats:["malware","spyware","virus","worm"]},
+{ip:"8.8.8.8",status:"Safe",threats:["none"]},
+{ip:"1.1.1.1",status:"Safe",threats:["none"]},
+{ip:"192.168.10.45",status:"Danger",threats:["worm","spyware","adware"]},
+{ip:"45.33.12.10",status:"Danger",threats:["virus","adware","spyware"]},
+{ip:"103.21.244.1",status:"Critical",threats:["malware","worm","virus"]},
+{ip:"172.16.0.5",status:"Danger",threats:["spyware","adware","worm"]},
+{ip:"66.102.9.99",status:"Safe",threats:["none"]},
+{ip:"185.60.216.35",status:"Critical",threats:["trojan","malware","spyware"]},
+{ip:"91.198.174.192",status:"Danger",threats:["virus","worm","adware"]}
+];
+
+function loadTable(){
+const table=document.getElementById("ipTable");
+table.innerHTML="";
+ipData.forEach((item,i)=>{
+table.innerHTML+=`
+<tr>
+<td>${i+1}</td>
+<td>${item.ip}</td>
+<td><span class="question">?</span></td>
+</tr>`;
+});
+}
+
+function scanIP(){
+const ip=ipInput.value.trim();
+const found=ipData.find(x=>x.ip===ip);
+if(!found){
+scanResult.innerHTML="<b>Status:</b> Unknown";
+return;
+}
+
+let statusClass=
+found.status==="Safe"?"status-safe":
+found.status==="Critical"?"status-critical":"status-danger";
+
+let list="";
+found.threats.forEach(t=>{
+list+=`${t}<br>`;
+});
+
+scanResult.innerHTML=`
+<div class="card">
+<b>Status:</b> <span class="${statusClass}">${found.status}</span>
+<div class="threat-list">${list}</div>
+</div>`;
+}
+
+loadTable();
+</script>
+
+</body>
+</html>
